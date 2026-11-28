@@ -32,7 +32,7 @@ ENTRYPOINT ["/usr/local/bin/engine"]
 # Variant for hardware video encoding (target `gpu`): Debian's ffmpeg, built with NVENC (NVIDIA)
 # and linked against glibc, which the libraries the NVIDIA container runtime injects need (Alpine's
 # musl build cannot load them). Largest image; the engine falls back to the CPU without a GPU.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS gpu
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS gpu
 RUN apt-get update     && apt-get install -y --no-install-recommends ffmpeg ca-certificates     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/engine /usr/local/bin/engine
 COPY --from=sevenzip /out/7zz /usr/local/bin/7zz
