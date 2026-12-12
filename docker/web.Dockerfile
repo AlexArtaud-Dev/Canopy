@@ -22,7 +22,7 @@ RUN pnpm --filter @canopy/web build     && rm -rf apps/web/.next/standalone/node
 
 # Runtime: plain Alpine (same release as the node image) with only the node binary and the C++
 # runtime it links. npm, corepack and yarn never run in production and are left behind.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
 # Node 26 links libatomic as well as libstdc++.
 RUN apk add --no-cache libstdc++ libatomic     && addgroup -g 1000 node     && adduser -u 1000 -G node -s /sbin/nologin -D -H node
 COPY --from=base /usr/local/bin/node /usr/local/bin/node

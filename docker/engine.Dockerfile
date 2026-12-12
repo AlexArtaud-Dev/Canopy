@@ -11,14 +11,14 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/engine ./cmd/engine
 
 # 7-Zip (official static build, checksum pinned per architecture): 7z, RAR, ISO and more.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS sevenzip
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS sevenzip
 ARG TARGETARCH
 ARG SEVENZIP_VERSION=26.05
 RUN apk add --no-cache xz && set -eu;     case "$TARGETARCH" in       amd64) arch=x64; sum=22cf82fcc6eb7474f1d5bb4f02c0f8ebd573a718089d6833dc30f8350a3b232e ;;       arm64) arch=arm64; sum=0b71f6cfc34669b3bf69f2347efd3429f77020665003a13b9cdc53b784270421 ;;       *) echo "no 7-Zip build for $TARGETARCH" >&2; exit 1 ;;     esac;     file="7z$(echo "$SEVENZIP_VERSION" | tr -d .)-linux-$arch.tar.xz";     wget -q -O "/tmp/$file" "https://github.com/ip7z/7zip/releases/download/$SEVENZIP_VERSION/$file";     echo "$sum  /tmp/$file" | sha256sum -c -;     mkdir -p /out; xz -dc "/tmp/$file" | tar -x -C /out 7zzs;     mv /out/7zzs /out/7zz; chmod 0755 /out/7zz
 
 # Variant with ffmpeg (target `ffmpeg`): video thumbnails, and videos the browser cannot play
 # (MKV with HEVC, AC-3...) converted on the fly. Larger, so it is a separate image.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS ffmpeg
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS ffmpeg
 RUN apk add --no-cache ffmpeg ca-certificates
 COPY --from=build /out/engine /usr/local/bin/engine
 COPY --from=sevenzip /out/7zz /usr/local/bin/7zz
@@ -48,7 +48,7 @@ ENTRYPOINT ["/usr/local/bin/engine"]
 # the only image that sees devices, and it serves nothing but smartctl's answers. It runs as
 # root because smartctl needs it to query disks; compose drops every capability but the two
 # smartctl uses.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS disks
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS disks
 RUN apk add --no-cache smartmontools
 COPY --from=build /out/engine /usr/local/bin/engine
 EXPOSE 8091
